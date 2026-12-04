@@ -39,39 +39,63 @@
         }
     </script>
     <style>
-        body { font-family: 'Cairo', 'Inter', sans-serif; }
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+        input, select, textarea {
+            font-size: 16px !important;
+        }
         input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        img, canvas, svg, table {
+            max-width: 100%;
+        }
         @media print {
             .no-print { display: none !important; }
-            body { background: white !important; color: black !important; }
-            .brutal-box { border: 2px solid black !important; box-shadow: none !important; }
+            header { position: static !important; }
+            body {
+                background: white !important;
+                color: black !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            main { padding: 12px !important; gap: 14px !important; }
+            .grid > div, table, tr {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            canvas { max-height: 210px !important; width: 100% !important; }
         }
     </style>
 </head>
-<body class="bg-white text-black dark:bg-black dark:text-white min-h-screen transition-colors duration-200 font-arabic">
+<body class="bg-white text-black dark:bg-black dark:text-white min-h-dvh flex flex-col transition-colors duration-200 font-arabic">
 
     <!-- Top Header -->
-    <header class="border-b-4 border-black dark:border-white p-4 lg:px-8 bg-white dark:bg-black sticky top-0 z-50 no-print">
-        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+    <header class="border-b-4 border-black dark:border-white p-3 sm:p-4 lg:px-8 bg-white dark:bg-black sticky top-0 z-50 no-print">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3 md:gap-4">
             
             <!-- Brand -->
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-black dark:bg-white text-white dark:text-black font-brand font-bold text-xl flex items-center justify-center border-2 border-black dark:border-white shadow-brutal-sm dark:shadow-brutal-sm-white rounded-md">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 shrink-0 bg-black dark:bg-white text-white dark:text-black font-brand font-bold text-xl flex items-center justify-center border-2 border-black dark:border-white shadow-brutal-sm dark:shadow-brutal-sm-white rounded-md">
                     TB
                 </div>
-                <div>
-                    <h1 class="font-brand font-bold text-xl lg:text-2xl tracking-tight">Tango Budget</h1>
-                    <p class="text-xs text-gray-600 dark:text-gray-400" id="sub-title">(Personal Finance Dashboard)</p>
+                <div class="min-w-0">
+                    <h1 class="font-brand font-bold text-xl lg:text-2xl tracking-tight truncate">Tango Budget</h1>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 break-words" id="sub-title">(Personal Finance Dashboard)</p>
                 </div>
             </div>
 
-            <!-- Controls (بدون زر إعداد سريع) -->
-            <div class="flex flex-wrap items-center gap-3">
+            <!-- Controls (Touch-friendly 44x44px min targets with >= 8px gaps) -->
+            <div class="flex flex-wrap items-center gap-2.5">
                 <!-- Currency Selector -->
                 <div class="relative">
-                    <select id="currency-select" class="bg-white dark:bg-black border-2 border-black dark:border-white px-3 py-2 font-bold text-sm shadow-brutal-sm dark:shadow-brutal-sm-white focus:outline-none cursor-pointer">
-                        <option value="EGP">E£(EGP)</option>
+                    <select id="currency-select" aria-label="Currency" class="min-h-[44px] min-w-[44px] bg-white dark:bg-black border-2 border-black dark:border-white px-3 py-2 font-bold text-base shadow-brutal-sm dark:shadow-brutal-sm-white focus:outline-none cursor-pointer">
+                        <option value="EGP">E£ (EGP)</option>
                         <option value="USD">$ (USD)</option>
                         <option value="SAR">⃁ (SAR)</option>
                         <option value="GBP">£ (GBP)</option>
@@ -82,26 +106,32 @@
                 </div>
 
                 <!-- Language Toggle -->
-                <button id="lang-btn" class="border-2 border-black dark:border-white px-3 py-2 font-bold text-sm shadow-brutal-sm dark:shadow-brutal-sm-white bg-white dark:bg-black hover:bg-gray-100 dark:hover:bg-gray-900 transition flex items-center gap-1.5">
-                    <i data-lucide="globe" class="w-4 h-4"></i>
+                <button id="lang-btn" class="min-h-[44px] min-w-[44px] border-2 border-black dark:border-white px-3.5 py-2 font-bold text-sm shadow-brutal-sm dark:shadow-brutal-sm-white bg-white dark:bg-black hover:bg-gray-100 dark:hover:bg-gray-900 active:scale-95 transition flex items-center justify-center gap-2">
+                    <i data-lucide="globe" class="w-4 h-4 shrink-0"></i>
                     <span id="lang-text">العربية</span>
                 </button>
 
+                <!-- Add Income Quick Re-open Button -->
+                <button onclick="openAddIncomeBox()" class="min-h-[44px] min-w-[44px] border-2 border-black dark:border-white px-3.5 py-2 font-bold text-sm shadow-brutal-sm dark:shadow-brutal-sm-white bg-white dark:bg-black hover:bg-gray-100 dark:hover:bg-gray-900 active:scale-95 transition flex items-center justify-center gap-2">
+                    <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
+                    <span id="btn-add-income-top">+ Add Income</span>
+                </button>
+
                 <!-- PDF Export -->
-                <button onclick="window.print()" class="border-2 border-black dark:border-white px-3 py-2 font-bold text-sm shadow-brutal-sm dark:shadow-brutal-sm-white bg-white dark:bg-black hover:bg-gray-100 dark:hover:bg-gray-900 transition flex items-center gap-1.5">
-                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                <button onclick="window.print()" class="min-h-[44px] min-w-[44px] border-2 border-black dark:border-white px-3.5 py-2 font-bold text-sm shadow-brutal-sm dark:shadow-brutal-sm-white bg-white dark:bg-black hover:bg-gray-100 dark:hover:bg-gray-900 active:scale-95 transition flex items-center justify-center gap-2">
+                    <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
                     <span id="btn-pdf">Export PDF</span>
                 </button>
 
                 <!-- Reset Button -->
-                <button onclick="resetBudget()" class="border-2 border-black dark:border-white px-3 py-2 font-bold text-sm shadow-brutal-sm dark:shadow-brutal-sm-white bg-white dark:bg-black hover:bg-gray-100 dark:hover:bg-gray-900 transition flex items-center gap-1.5">
-                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <button onclick="resetBudget()" class="min-h-[44px] min-w-[44px] border-2 border-black dark:border-white px-3.5 py-2 font-bold text-sm shadow-brutal-sm dark:shadow-brutal-sm-white bg-white dark:bg-black hover:bg-gray-100 dark:hover:bg-gray-900 active:scale-95 transition flex items-center justify-center gap-2">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4 shrink-0"></i>
                     <span id="btn-reset">Reset All</span>
                 </button>
 
                 <!-- Theme Toggle -->
-                <button id="theme-toggle" class="border-2 border-black dark:border-white px-3 py-2 font-bold text-sm shadow-brutal-sm dark:shadow-brutal-sm-white bg-black text-white dark:bg-white dark:text-black hover:opacity-90 transition flex items-center gap-1.5">
-                    <i data-lucide="sun" class="w-4 h-4" id="theme-icon"></i>
+                <button id="theme-toggle" class="min-h-[44px] min-w-[44px] border-2 border-black dark:border-white px-3.5 py-2 font-bold text-sm shadow-brutal-sm dark:shadow-brutal-sm-white bg-black text-white dark:bg-white dark:text-black hover:opacity-90 active:scale-95 transition flex items-center justify-center gap-2">
+                    <i data-lucide="sun" class="w-4 h-4 shrink-0" id="theme-icon"></i>
                     <span id="theme-text">Light Mode</span>
                 </button>
             </div>
@@ -110,81 +140,81 @@
     </header>
 
     <!-- Main Container -->
-    <main class="max-w-7xl mx-auto p-4 lg:p-8 space-y-8">
+    <main class="max-w-7xl w-full mx-auto p-3 sm:p-4 lg:p-8 space-y-6 sm:space-y-8 flex-1">
 
         <!-- KPI Summary Cards (4 Cards) -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             
             <!-- Card 1: Total Income -->
-            <div class="border-4 border-black dark:border-white p-6 bg-white dark:bg-black shadow-brutal dark:shadow-brutal-white relative">
-                <div class="flex justify-between items-start mb-2">
-                    <h3 class="text-sm font-bold text-gray-600 dark:text-gray-400" id="kpi-income-title">Total Income</h3>
-                    <div class="border-2 border-black dark:border-white p-1.5 bg-gray-50 dark:bg-gray-900">
+            <div class="min-w-0 border-4 border-black dark:border-white p-5 sm:p-6 bg-white dark:bg-black shadow-brutal dark:shadow-brutal-white relative">
+                <div class="flex justify-between items-start gap-2 mb-2">
+                    <h3 class="text-sm font-bold text-gray-600 dark:text-gray-400 break-words" id="kpi-income-title">Total Income</h3>
+                    <div class="shrink-0 border-2 border-black dark:border-white p-1.5 bg-gray-50 dark:bg-gray-900">
                         <i data-lucide="wallet" class="w-4 h-4"></i>
                     </div>
                 </div>
-                <div class="text-3xl font-extrabold tracking-tight mb-2" id="total-income-display">EGP 0</div>
-                <p class="text-xs text-gray-500 dark:text-gray-400" id="income-sources-summary">Base salary & income sources</p>
+                <div class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2 break-words" id="total-income-display">EGP 0</div>
+                <p class="text-xs text-gray-500 dark:text-gray-400 break-words" id="income-sources-summary">Base salary & income sources</p>
             </div>
 
             <!-- Card 2: Total Expenses -->
-            <div class="border-4 border-black dark:border-white p-6 bg-white dark:bg-black shadow-brutal dark:shadow-brutal-white relative">
-                <div class="flex justify-between items-start mb-2">
-                    <h3 class="text-sm font-bold text-gray-600 dark:text-gray-400" id="kpi-expenses-title">Total Expenses</h3>
-                    <div class="border-2 border-black dark:border-white p-1.5 bg-gray-50 dark:bg-gray-900">
+            <div class="min-w-0 border-4 border-black dark:border-white p-5 sm:p-6 bg-white dark:bg-black shadow-brutal dark:shadow-brutal-white relative">
+                <div class="flex justify-between items-start gap-2 mb-2">
+                    <h3 class="text-sm font-bold text-gray-600 dark:text-gray-400 break-words" id="kpi-expenses-title">Total Expenses</h3>
+                    <div class="shrink-0 border-2 border-black dark:border-white p-1.5 bg-gray-50 dark:bg-gray-900">
                         <i data-lucide="trending-down" class="w-4 h-4"></i>
                     </div>
                 </div>
-                <div class="text-3xl font-extrabold tracking-tight mb-2" id="total-expenses-display">EGP 0</div>
-                <p class="text-xs text-gray-500 dark:text-gray-400" id="expenses-desc-card">Obligations, installments & entertainment</p>
+                <div class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2 break-words" id="total-expenses-display">EGP 0</div>
+                <p class="text-xs text-gray-500 dark:text-gray-400 break-words" id="expenses-desc-card">Obligations, installments & entertainment</p>
             </div>
 
             <!-- Card 3: Savings & Investments -->
-            <div class="border-4 border-black dark:border-white p-6 bg-white dark:bg-black shadow-brutal dark:shadow-brutal-white relative">
-                <div class="flex justify-between items-start mb-2">
-                    <h3 class="text-sm font-bold text-gray-600 dark:text-gray-400" id="kpi-savings-title">Investment & Emergency</h3>
-                    <div class="border-2 border-black dark:border-white p-1.5 bg-gray-50 dark:bg-gray-900">
+            <div class="min-w-0 border-4 border-black dark:border-white p-5 sm:p-6 bg-white dark:bg-black shadow-brutal dark:shadow-brutal-white relative">
+                <div class="flex justify-between items-start gap-2 mb-2">
+                    <h3 class="text-sm font-bold text-gray-600 dark:text-gray-400 break-words" id="kpi-savings-title">Investment & Emergency</h3>
+                    <div class="shrink-0 border-2 border-black dark:border-white p-1.5 bg-gray-50 dark:bg-gray-900">
                         <i data-lucide="trending-up" class="w-4 h-4"></i>
                     </div>
                 </div>
-                <div class="text-3xl font-extrabold tracking-tight mb-2" id="total-savings-display">EGP 0</div>
-                <p class="text-xs text-gray-500 dark:text-gray-400" id="savings-ratio-text">Savings Ratio: 0%</p>
+                <div class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2 break-words" id="total-savings-display">EGP 0</div>
+                <p class="text-xs text-gray-500 dark:text-gray-400 break-words" id="savings-ratio-text">Savings Ratio: 0%</p>
             </div>
 
             <!-- Card 4: Remaining Balance -->
-            <div class="border-4 border-black dark:border-white p-6 bg-black text-white dark:bg-white dark:text-black shadow-brutal dark:shadow-brutal-white relative">
-                <div class="flex justify-between items-start mb-2">
-                    <h3 class="text-sm font-bold opacity-90" id="kpi-remaining-title">Remaining to Spend</h3>
-                    <div class="border-2 border-white dark:border-black p-1.5 bg-white/10 dark:bg-black/10">
+            <div class="min-w-0 border-4 border-black dark:border-white p-5 sm:p-6 bg-black text-white dark:bg-white dark:text-black shadow-brutal dark:shadow-brutal-white relative">
+                <div class="flex justify-between items-start gap-2 mb-2">
+                    <h3 class="text-sm font-bold opacity-90 break-words" id="kpi-remaining-title">Remaining to Spend</h3>
+                    <div class="shrink-0 border-2 border-white dark:border-black p-1.5 bg-white/10 dark:bg-black/10">
                         <i data-lucide="credit-card" class="w-4 h-4"></i>
                     </div>
                 </div>
-                <div class="text-3xl font-extrabold tracking-tight mb-2" id="total-remaining-display">EGP 0</div>
+                <div class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2 break-words" id="total-remaining-display">EGP 0</div>
                 <div class="w-full bg-white/20 dark:bg-black/20 h-2 border border-white dark:border-black mt-3">
                     <div id="remaining-progress" class="bg-white dark:bg-black h-full w-0 transition-all duration-300"></div>
                 </div>
-                <p class="text-xs mt-1.5 opacity-90" id="remaining-subtitle">Consumed of Income: 0%</p>
+                <p class="text-xs mt-1.5 opacity-90 break-words" id="remaining-subtitle">Consumed of Income: 0%</p>
             </div>
 
         </div>
 
         <!-- Top Salary & Extra Income Box (Dynamic Section) -->
-        <div id="income-prompt-box" class="border-4 border-black dark:border-white p-6 bg-white dark:bg-black shadow-brutal dark:shadow-brutal-white no-print transition-all">
+        <div id="income-prompt-box" class="border-4 border-black dark:border-white p-4 sm:p-6 bg-white dark:bg-black shadow-brutal dark:shadow-brutal-white no-print transition-all">
             
             <!-- Step 1: Ask for Base Salary -->
-            <div id="step-salary" class="flex flex-col md:flex-row items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="p-2.5 border-2 border-black dark:border-white bg-black text-white dark:bg-white dark:text-black">
+            <div id="step-salary" class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3 min-w-0">
+                    <div class="shrink-0 p-2.5 border-2 border-black dark:border-white bg-black text-white dark:bg-white dark:text-black">
                         <i data-lucide="banknote" class="w-6 h-6"></i>
                     </div>
-                    <div>
-                        <h3 class="text-lg font-extrabold" id="salary-question-title">What is your base monthly salary?</h3>
-                        <p class="text-xs text-gray-600 dark:text-gray-400" id="salary-question-sub">Enter your salary to start organizing your budget</p>
+                    <div class="min-w-0">
+                        <h3 class="text-base sm:text-lg font-extrabold break-words" id="salary-question-title">What is your base monthly salary?</h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 break-words" id="salary-question-sub">Enter your salary to start organizing your budget</p>
                     </div>
                 </div>
-                <div class="flex w-full md:w-auto items-center gap-3">
-                    <input type="number" id="salary-input" placeholder="Like: 15000" class="w-full md:w-56 border-2 border-black dark:border-white bg-white dark:bg-black px-4 py-2.5 font-extrabold text-base shadow-brutal-sm dark:shadow-brutal-sm-white focus:outline-none">
-                    <button onclick="saveBaseSalary()" class="border-2 border-black dark:border-white bg-black text-white dark:bg-white dark:text-black px-6 py-2.5 font-extrabold text-sm shadow-brutal-sm dark:shadow-brutal-sm-white hover:opacity-90 whitespace-nowrap" id="btn-save-salary">
+                <div class="flex flex-col sm:flex-row w-full md:w-auto items-stretch sm:items-center gap-3">
+                    <input type="number" id="salary-input" placeholder="Like: 15000" class="min-h-[44px] w-full sm:w-48 md:w-56 border-2 border-black dark:border-white bg-white dark:bg-black px-4 py-2 font-extrabold text-base shadow-brutal-sm dark:shadow-brutal-sm-white focus:outline-none">
+                    <button onclick="saveBaseSalary()" class="min-h-[44px] min-w-[44px] border-2 border-black dark:border-white bg-black text-white dark:bg-white dark:text-black px-6 py-2.5 font-extrabold text-sm shadow-brutal-sm dark:shadow-brutal-sm-white hover:opacity-90 active:scale-95 whitespace-nowrap" id="btn-save-salary">
                         Set Salary
                     </button>
                 </div>
@@ -192,50 +222,50 @@
 
             <!-- Step 2: Ask for Extra Income Source (with X close button) -->
             <div id="step-extra-income" class="hidden space-y-4">
-                <div class="flex items-center justify-between border-b-2 border-dashed border-black dark:border-white pb-3">
-                    <div class="flex items-center gap-2.5">
-                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
-                        <h3 class="text-base font-extrabold" id="extra-income-title">Do you have another income source to add? (Freelance, Bonus...)</h3>
+                <div class="flex items-start sm:items-center justify-between gap-3 border-b-2 border-dashed border-black dark:border-white pb-3">
+                    <div class="flex items-start sm:items-center gap-2.5 min-w-0">
+                        <i data-lucide="plus-circle" class="w-5 h-5 shrink-0 mt-0.5 sm:mt-0"></i>
+                        <h3 class="text-sm sm:text-base font-extrabold break-words" id="extra-income-title">Do you have another income source to add? (Freelance, Bonus...)</h3>
                     </div>
-                    <button id="dismiss-extra-btn" onclick="dismissExtraIncome()" title="Close" class="p-1.5 border-2 border-black dark:border-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition">
-                        <i data-lucide="x" class="w-4 h-4"></i>
+                    <button id="dismiss-extra-btn" onclick="dismissExtraIncome()" title="Close" aria-label="Close" class="min-h-[44px] min-w-[44px] shrink-0 flex items-center justify-center border-2 border-black dark:border-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black active:scale-95 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>
 
-                <div class="flex flex-col md:flex-row items-center gap-3">
-                    <input type="text" id="extra-source-name" placeholder="Source name (Like: Freelance)" class="w-full md:flex-1 border-2 border-black dark:border-white bg-white dark:bg-black px-3.5 py-2 font-bold text-sm focus:outline-none">
-                    <input type="number" id="extra-source-amount" placeholder="Amount" class="w-full md:w-44 border-2 border-black dark:border-white bg-white dark:bg-black px-3.5 py-2 font-bold text-sm focus:outline-none">
-                    <button onclick="addExtraIncome()" class="w-full md:w-auto border-2 border-black dark:border-white bg-black text-white dark:bg-white dark:text-black px-5 py-2 font-bold text-sm shadow-brutal-sm dark:shadow-brutal-sm-white hover:opacity-90 whitespace-nowrap" id="btn-add-extra">
+                <div class="flex flex-col md:flex-row items-stretch md:items-center gap-3">
+                    <input type="text" id="extra-source-name" placeholder="Source name (Like: Freelance)" class="min-h-[44px] w-full md:flex-1 border-2 border-black dark:border-white bg-white dark:bg-black px-3.5 py-2 font-bold text-base focus:outline-none">
+                    <input type="number" id="extra-source-amount" placeholder="Amount" class="min-h-[44px] w-full md:w-44 border-2 border-black dark:border-white bg-white dark:bg-black px-3.5 py-2 font-bold text-base focus:outline-none">
+                    <button onclick="addExtraIncome()" class="min-h-[44px] min-w-[44px] w-full md:w-auto border-2 border-black dark:border-white bg-black text-white dark:bg-white dark:text-black px-5 py-2.5 font-bold text-sm shadow-brutal-sm dark:shadow-brutal-sm-white hover:opacity-90 active:scale-95 whitespace-nowrap" id="btn-add-extra">
                         + Add Income
                     </button>
                 </div>
 
-                <!-- List of added income sources (so user can see or edit/remove them) -->
-                <div id="added-incomes-list" class="flex flex-wrap gap-2 pt-1"></div>
+                <!-- List of added income sources -->
+                <div id="added-incomes-list" class="flex flex-wrap gap-2.5 pt-1"></div>
             </div>
 
         </div>
 
         <!-- Charts Section -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
             
             <!-- Doughnut Chart: Sorted Expenses Breakdown -->
-            <div class="border-4 border-black dark:border-white p-6 bg-white dark:bg-black shadow-brutal dark:shadow-brutal-white">
-                <div class="flex justify-between items-center mb-6 border-b-2 border-black dark:border-white pb-3">
-                    <h3 class="font-bold text-lg" id="chart-pie-title">Expenses & Investment Breakdown (Sorted)</h3>
+            <div class="min-w-0 border-4 border-black dark:border-white p-4 sm:p-6 bg-white dark:bg-black shadow-brutal dark:shadow-brutal-white">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-6 border-b-2 border-black dark:border-white pb-3">
+                    <h3 class="font-bold text-base sm:text-lg break-words" id="chart-pie-title">Expenses & Investment Breakdown (Sorted)</h3>
                 </div>
-                <div class="relative h-72 flex items-center justify-center">
+                <div class="relative h-64 sm:h-72 w-full flex items-center justify-center">
                     <canvas id="expensesDoughnutChart"></canvas>
                 </div>
             </div>
 
             <!-- Bar Chart: Category Comparison -->
-            <div class="border-4 border-black dark:border-white p-6 bg-white dark:bg-black shadow-brutal dark:shadow-brutal-white">
-                <div class="flex justify-between items-center mb-6 border-b-2 border-black dark:border-white pb-3">
-                    <h3 class="font-bold text-lg" id="chart-bar-title">Budget Categories Comparison</h3>
-                    <span class="text-xs font-bold border-2 border-black dark:border-white px-2.5 py-1" id="chart-badge-bar">Financial Analysis</span>
+            <div class="min-w-0 border-4 border-black dark:border-white p-4 sm:p-6 bg-white dark:bg-black shadow-brutal dark:shadow-brutal-white">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-6 border-b-2 border-black dark:border-white pb-3">
+                    <h3 class="font-bold text-base sm:text-lg break-words" id="chart-bar-title">Budget Categories Comparison</h3>
+                    <span class="text-xs font-bold border-2 border-black dark:border-white px-2.5 py-1 shrink-0" id="chart-badge-bar">Financial Analysis</span>
                 </div>
-                <div class="relative h-72 flex items-center justify-center">
+                <div class="relative h-64 sm:h-72 w-full flex items-center justify-center">
                     <canvas id="cashflowBarChart"></canvas>
                 </div>
             </div>
@@ -244,7 +274,7 @@
 
         <!-- 4 Organized Expense & Savings Tables (Bottom - Clean 2x2 Grid) -->
         <div class="space-y-6">
-            <h2 class="text-2xl font-extrabold border-b-4 border-black dark:border-white pb-2" id="sections-main-title">Expenses & Savings Breakdown</h2>
+            <h2 class="text-xl sm:text-2xl font-extrabold border-b-4 border-black dark:border-white pb-2 break-words" id="sections-main-title">Expenses & Savings Breakdown</h2>
             
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="tables-container">
                 <!-- 4 Tables injected via JS -->
@@ -254,14 +284,14 @@
     </main>
 
     <!-- Footer -->
-    <footer class="border-t-4 border-black dark:border-white py-6 mt-12 bg-white dark:bg-black text-center text-sm font-bold no-print" dir="ltr">
+    <footer class="border-t-4 border-black dark:border-white py-6 px-4 mt-12 bg-white dark:bg-black text-center text-sm font-bold no-print break-words" dir="ltr">
         © 2026 Hamza Tango All rights reserved.
     </footer>
 
     <!-- Notification Toast -->
-    <div id="toast" class="fixed bottom-6 left-6 border-4 border-black dark:border-white bg-white dark:bg-black px-5 py-3 shadow-brutal dark:shadow-brutal-white font-bold text-sm z-50 transition-all duration-300 transform translate-y-32 opacity-0 flex items-center gap-2">
-        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-        <span id="toast-msg">Done</span>
+    <div id="toast" class="fixed bottom-4 left-4 right-4 sm:right-auto sm:left-6 sm:max-w-sm border-4 border-black dark:border-white bg-white dark:bg-black px-5 py-3 shadow-brutal dark:shadow-brutal-white font-bold text-sm z-50 transition-all duration-300 transform translate-y-32 opacity-0 flex items-center gap-2 pointer-events-none">
+        <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0"></i>
+        <span id="toast-msg" class="break-words">Done</span>
     </div>
 
     <!-- JavaScript Logic -->
@@ -280,7 +310,7 @@
         }
 
         // State Data
-        let incomeSources = []; // [{ id, name, amount, isBaseSalary }]
+        let incomeSources = [];
 
         const defaultItems = {
             rent: { ar: 'الإيجار / السكن', en: 'Rent / Housing' },
@@ -335,6 +365,7 @@
                 subTitle: "(لوحة تحكم الميزانية الشخصية)",
                 btnPdf: "تصدير PDF",
                 btnReset: "تصفير الكل",
+                btnAddIncomeTop: "+ إضافة دخل",
                 themeText: "الوضع الليلي",
                 themeTextLight: "الوضع النهاري",
                 kpiIncome: "إجمالي الدخل",
@@ -388,6 +419,7 @@
                 subTitle: "(Personal Finance Dashboard)",
                 btnPdf: "Export PDF",
                 btnReset: "Reset All",
+                btnAddIncomeTop: "+ Add Income",
                 themeText: "Dark Mode",
                 themeTextLight: "Light Mode",
                 kpiIncome: "Total Income",
@@ -503,6 +535,7 @@
             document.getElementById('sub-title').textContent = t.subTitle;
             document.getElementById('btn-pdf').textContent = t.btnPdf;
             document.getElementById('btn-reset').textContent = t.btnReset;
+            document.getElementById('btn-add-income-top').textContent = t.btnAddIncomeTop;
             document.getElementById('kpi-income-title').textContent = t.kpiIncome;
             document.getElementById('income-sources-summary').textContent = t.kpiIncomeSub;
             document.getElementById('kpi-expenses-title').textContent = t.kpiExpenses;
@@ -549,14 +582,33 @@
                 stepSalary.classList.add('hidden');
                 stepExtra.classList.remove('hidden');
 
-                // Render chips for added income sources
+                // Render chips for added income sources (44px touch target on remove button)
                 listEl.innerHTML = incomeSources.map(src => `
-                    <div class="inline-flex items-center gap-2 border-2 border-black dark:border-white px-3 py-1 text-xs font-bold bg-gray-100 dark:bg-gray-900">
-                        <span>${getIncomeSourceDisplayName(src)}: ${formatCurrency(src.amount)}</span>
-                        <button onclick="removeIncomeSource(${src.id})" class="text-red-600 hover:text-red-800 font-extrabold">×</button>
+                    <div class="inline-flex items-center gap-2 border-2 border-black dark:border-white ps-3 pe-1 py-0.5 text-xs sm:text-sm font-bold bg-gray-100 dark:bg-gray-900 max-w-full">
+                        <span class="break-words">${getIncomeSourceDisplayName(src)}: ${formatCurrency(src.amount)}</span>
+                        <button onclick="removeIncomeSource(${src.id})" aria-label="Remove income" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-red-600 hover:text-red-800 font-extrabold text-lg">×</button>
                     </div>
                 `).join('');
             }
+        }
+
+        function openAddIncomeBox() {
+            extraIncomeDismissed = false;
+            saveToLocalStorage();
+            updateIncomeBoxUI();
+            const box = document.getElementById('income-prompt-box');
+            if (box) {
+                box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            setTimeout(() => {
+                const extraName = document.getElementById('extra-source-name');
+                const salaryInp = document.getElementById('salary-input');
+                if (incomeSources.length > 0 && extraName) {
+                    extraName.focus();
+                } else if (salaryInp) {
+                    salaryInp.focus();
+                }
+            }, 150);
         }
 
         function saveBaseSalary() {
@@ -633,30 +685,30 @@
 
                 let rowsHTML = items.map(item => `
                     <tr class="border-b-2 border-black dark:border-white hover:bg-gray-50 dark:hover:bg-gray-900 transition">
-                        <td class="p-3 font-medium">${getItemDisplayName(item)}</td>
-                        <td class="p-3">
-                            <input type="number" value="${item.amount}" onchange="updateItem('${cat.key}', ${item.id}, this.value)" class="w-32 bg-transparent border-b-2 border-dashed border-black dark:border-white px-1 font-bold focus:outline-none">
+                        <td class="p-2.5 sm:p-3 font-medium break-words">${getItemDisplayName(item)}</td>
+                        <td class="p-2.5 sm:p-3">
+                            <input type="number" aria-label="${getItemDisplayName(item)}" value="${item.amount}" onchange="updateItem('${cat.key}', ${item.id}, this.value)" class="min-h-[44px] w-24 sm:w-28 bg-transparent border-b-2 border-dashed border-black dark:border-white px-1 font-bold text-base focus:outline-none">
                         </td>
-                        <td class="p-3 text-center">
-                            <button onclick="deleteItem('${cat.key}', ${item.id})" class="text-red-600 hover:text-red-800 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        <td class="p-1.5 sm:p-2 text-center no-print">
+                            <button onclick="deleteItem('${cat.key}', ${item.id})" aria-label="${t.colDelete}" class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-red-600 hover:text-red-800 active:scale-95 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                         </td>
                     </tr>
                 `).join('');
 
                 return `
-                    <div class="border-4 border-black dark:border-white bg-white dark:bg-black shadow-brutal dark:shadow-brutal-white flex flex-col justify-between">
+                    <div class="min-w-0 border-4 border-black dark:border-white bg-white dark:bg-black shadow-brutal dark:shadow-brutal-white flex flex-col justify-between">
                         <div>
-                            <div class="bg-black text-white dark:bg-white dark:text-black p-3.5 flex justify-between items-center border-b-4 border-black dark:border-white">
-                                <h3 class="font-extrabold text-sm lg:text-base">${cat.title}</h3>
-                                <button onclick="addItemPrompt('${cat.key}')" class="text-xs bg-white text-black dark:bg-black dark:text-white px-2.5 py-1 font-bold border-2 border-black dark:border-white shadow-brutal-sm">${t.addBtn}</button>
+                            <div class="bg-black text-white dark:bg-white dark:text-black p-3 sm:p-3.5 flex flex-wrap justify-between items-center gap-2 border-b-4 border-black dark:border-white">
+                                <h3 class="font-extrabold text-sm sm:text-base break-words">${cat.title}</h3>
+                                <button onclick="addItemPrompt('${cat.key}')" class="no-print min-h-[44px] min-w-[44px] text-xs sm:text-sm bg-white text-black dark:bg-black dark:text-white px-3 py-2 font-bold border-2 border-black dark:border-white shadow-brutal-sm active:scale-95 transition">${t.addBtn}</button>
                             </div>
-                            <div class="overflow-x-auto">
+                            <div class="w-full overflow-x-auto">
                                 <table class="w-full text-start text-sm">
                                     <thead>
                                         <tr class="border-b-2 border-black dark:border-white bg-gray-50 dark:bg-gray-900">
-                                            <th class="p-3 font-bold text-start">${t.colName}</th>
-                                            <th class="p-3 font-bold text-start">${t.colAmount}</th>
-                                            <th class="p-3 font-bold text-center">${t.colDelete}</th>
+                                            <th class="p-2.5 sm:p-3 font-bold text-start">${t.colName}</th>
+                                            <th class="p-2.5 sm:p-3 font-bold text-start">${t.colAmount}</th>
+                                            <th class="p-2.5 sm:p-3 font-bold text-center no-print">${t.colDelete}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -665,7 +717,7 @@
                                 </table>
                             </div>
                         </div>
-                        <div class="border-t-2 border-black dark:border-white p-3 bg-gray-50 dark:bg-gray-900 flex justify-between items-center text-xs font-bold">
+                        <div class="border-t-2 border-black dark:border-white p-3 bg-gray-50 dark:bg-gray-900 flex justify-between items-center gap-2 text-xs sm:text-sm font-bold">
                             <span>${t.totalLabel}:</span>
                             <span>${formatCurrency(totalAmount)}</span>
                         </div>
